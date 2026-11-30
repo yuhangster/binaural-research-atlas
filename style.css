@@ -21,3 +21,13 @@
 .story-next{border-top:1px dashed var(--line);padding-top:14px;font-weight:600;font-size:14px}
 .review-attachment{border-left:4px solid var(--accent)}
 @media(max-width:600px){.story-stage{grid-template-columns:30px minmax(0,1fr);gap:8px}.story-index{width:30px;height:30px}.story-stage:not(:last-child):before{left:14px;top:28px}.story-body{padding:14px}.story-evidence{grid-template-columns:1fr}}
+
+/* Five-branch overview and cross-cutting listener factors */
+.modulator{margin-top:20px;padding:13px 16px;border-left:3px solid #9c7450;background:#f6f4ef;border-radius:0 7px 7px 0}
+.modulator b{display:block;margin:5px 0;font-size:14px}
+.modulator p{font-size:12px;color:var(--muted);margin:0;max-width:820px}
+.modulator .chips{margin:8px 0 0}
+.process a{font-weight:650;text-decoration:underline;text-decoration-color:#a4b1aa;text-underline-offset:4px}
+.station{overflow-wrap:anywhere}
+.route-story .story-evidence{align-items:stretch}
+@media(max-width:770px){.modulator{padding:10px 12px}.modulator p{font-size:12px}}
