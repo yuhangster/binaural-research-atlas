@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper Graph · Binaural Research Atlas</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.g-wrap{max-width:1500px;margin:auto;padding:28px clamp(16px,3vw,48px) 60px}
+.g-top{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 12px}
+.g-top input{flex:1 1 280px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.g-top button{background:#fff;border:1px solid var(--line);border-radius:7px;padding:8px 12px;font-size:13px;color:var(--ink)}
+.g-top button.on{background:#20312e;color:#fff;border-color:#20312e}
+.g-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.g-view{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+.g-view svg{display:block}
+.g-side{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;position:sticky;top:12px;max-height:88vh;overflow:auto;font-size:14px}
+.g-side h2{font-size:21px;margin:6px 0 8px}
+.g-side h3{font-size:13px;margin:14px 0 4px;color:var(--muted);letter-spacing:.04em}
+.g-side p{margin:0 0 6px}
+.g-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin:6px 0 2px}
+.g-legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.node{cursor:pointer}
+.node text{font-size:10.5px;fill:#20312e}
+.dim{opacity:.12}
+.edge{fill:none;stroke-width:1.4}
+.yeartick{font-size:11px;fill:#667570}
+.lane{font-size:12px;font-weight:650;fill:#20312e}
+@media (max-width:900px){.g-grid{grid-template-columns:1fr}.g-side{position:static;max-height:none}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="index.html#grand"><span class="mark">◉</span> Binaural <b>Research Atlas</b></a><span class="edition">PAPER GRAPH</span></header>
+<div class="g-wrap">
+  <div class="eyebrow">05 / PAPER GRAPH</div>
+  <h1 style="margin-bottom:8px">Who built on whom.</h1>
+  <p class="lede">Each dot is a paper, placed by year (left to right) and by the stop on the route it mainly speaks to. Arrows run from earlier work to the later work that responded to it. Type a topic to light up the papers and links about it, or press play to watch the field grow.</p>
+  <div class="g-top">
+    <input id="q" aria-label="Topic" placeholder="Type a topic, e.g. pulse rate, ILD, children, EEG, deafness, place mismatch">
+    <button id="play">▶ Play timeline</button>
+    <button id="reset">Clear</button>
+  </div>
+  <div class="g-legend" id="legend"></div>
+  <p class="note" id="status" style="font-size:12px;color:var(--muted)"></p>
+  <div class="g-grid">
+    <div class="g-view" id="view"></div>
+    <aside class="g-side" id="side"><div class="eyebrow">HOW TO READ</div><p>Click a dot to see the paper in plain words, what was changed and measured, and how it connects. Dashed rings are papers added on 2026-11-30 that are not yet placed in the framework routes.</p><h3>LINK TYPES</h3><div id="types"></div></aside>
+  </div>
+</div>
+<script src="data.js"></script>
+<script>
+'use strict';
+(function(){
+const D=window.ATLAS, P=D.papers, L=D.paperLinks||[];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lanes=D.branches.map(b=>({id:b.id,label:b.label,color:b.color}));
+const laneOf={};
+D.branches.forEach(b=>b.paths.forEach(p=>p.papers.forEach(id=>{if(!laneOf[id])laneOf[id]=b.id})));
+D.branches.forEach(b=>{if(b.intro&&!laneOf[b.intro])laneOf[b.intro]=b.id});
+Object.values(P).forEach(p=>{if(!laneOf[p.id])laneOf[p.id]=p.suggestedRoute&&lanes.some(l=>l.id===p.suggestedRoute)?p.suggestedRoute:'measurement'});
+const yearOf=p=>p.year||+((p.label.match(/\d{4}/)||[])[0])||2000;
+const papers=Object.values(P).sort((a,b)=>yearOf(a)-yearOf(b)||a.id.localeCompare(b.id));
+const years=[...new Set(papers.map(yearOf))].sort((a,b)=>a-b);
+// layout: ordinal years on x, lanes on y, stacked within a cell
+const LEFT=150,COLW=86,TOP=40,ROW=22,PAD=26;
+const cell={};papers.forEach(p=>{const k=laneOf[p.id]+'|'+yearOf(p);(cell[k]=cell[k]||[]).push(p.id)});
+const laneH={};lanes.forEach(l=>{laneH[l.id]=Math.max(1,...years.map(y=>(cell[l.id+'|'+y]||[]).length))*ROW+PAD});
+const laneY={};let acc=TOP;lanes.forEach(l=>{laneY[l.id]=acc;acc+=laneH[l.id]});
+const H=acc+20,W=LEFT+years.length*COLW+40;
+const pos={};papers.forEach(p=>{const k=laneOf[p.id]+'|'+yearOf(p);const i=cell[k].indexOf(p.id);pos[p.id]={x:LEFT+years.indexOf(yearOf(p))*COLW+COLW/2,y:laneY[laneOf[p.id]]+PAD/2+i*ROW+ROW/2}});
+const colorOf=id=>(lanes.find(l=>l.id===laneOf[id])||{}).color||'#888';
+const typeColor=t=>/challenge|qualif/.test(t)?'#b5523b':/fix|tests/.test(t)?'#6b5ca5':'#83948b';
+const short=p=>p.label.split(/ & | et al\.| · /)[0]+' ’'+String(yearOf(p)).slice(2);
+let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Directed graph of papers by year and route"><defs>`;
+['#83948b','#b5523b','#6b5ca5'].forEach((c,i)=>svg+=`<marker id="m${i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`);
+svg+='</defs>';
+lanes.forEach((l,i)=>{svg+=`<rect pointer-events="none" x="0" y="${laneY[l.id]}" width="${W}" height="${laneH[l.id]}" fill="${i%2?'#fbfcfa':'#fff'}"/><text class="lane" x="12" y="${laneY[l.id]+18}">${esc(l.label)}</text><rect x="12" y="${laneY[l.id]+24}" width="28" height="3" fill="${l.color}"/>`});
+years.forEach((y,i)=>svg+=`<text class="yeartick" x="${LEFT+i*COLW+COLW/2}" y="${TOP-14}" text-anchor="middle">${y}</text><line x1="${LEFT+i*COLW}" x2="${LEFT+i*COLW}" y1="${TOP-6}" y2="${H}" stroke="#eef1ec"/>`);
+L.forEach((l,i)=>{const a=pos[l.from],b=pos[l.to];if(!a||!b)return;const c=typeColor(l.type),m=['#83948b','#b5523b','#6b5ca5'].indexOf(c);const dx=(b.x-a.x)/2;const bend=a.y===b.y?-28:0;svg+=`<path class="edge" data-i="${i}" d="M${a.x+6} ${a.y}C${a.x+dx} ${a.y+bend},${b.x-dx} ${b.y+bend},${b.x-7} ${b.y}" stroke="${c}" marker-end="url(#m${m})"><title>${esc(P[l.from].label)} → ${esc(P[l.to].label)}: ${esc(l.type)}</title></path>`});
+papers.forEach(p=>{const q=pos[p.id];svg+=`<g class="node" data-id="${p.id}" tabindex="0" role="button" aria-label="${esc(p.label)}"><circle cx="${q.x}" cy="${q.y}" r="6" fill="${colorOf(p.id)}" stroke="${p.placement?'#20312e':'#fff'}" stroke-width="1.5" ${p.placement?'stroke-dasharray="2 2"':''}/><text x="${q.x+9}" y="${q.y+3.5}">${esc(short(p))}</text><title>${esc(p.label)}: ${esc(p.title||'')}</title></g>`});
+svg+='</svg>';
+document.getElementById('view').innerHTML=svg;
+document.getElementById('legend').innerHTML=lanes.map(l=>`<span><i style="background:${l.color}"></i>${esc(l.label)}</span>`).join('')+'<span><i style="background:#83948b"></i>builds on / extends / supports</span><span><i style="background:#6b5ca5"></i>tests / tries a fix</span><span><i style="background:#b5523b"></i>challenges / qualifies</span>';
+document.getElementById('types').innerHTML=Object.entries(D.linkTypes||{}).map(([k,v])=>`<p><b>${esc(k)}</b>: ${esc(v)}</p>`).join('');
+const nodes=[...document.querySelectorAll('.node')],edges=[...document.querySelectorAll('.edge')];
+const text=p=>[p.label,p.title,p.summary,p.plain,p.kind,p.strand,p.card&&JSON.stringify(p.card),p.review&&JSON.stringify(p.review)].join(' ').toLowerCase();
+const show=(keepN,keepE)=>{nodes.forEach(n=>n.classList.toggle('dim',!!keepN&&!keepN.has(n.dataset.id)));edges.forEach(e=>e.classList.toggle('dim',!!keepE&&!keepE.has(+e.dataset.i)))};
+function highlight(q){q=q.trim().toLowerCase();const st=document.getElementById('status');if(!q){show();st.textContent='';return}
+  const terms=q.split(/\s*,\s*|\s+or\s+/).filter(Boolean);
+  const hit=new Set(papers.filter(p=>terms.some(t=>text(p).includes(t))).map(p=>p.id));
+  const keepE=new Set();L.forEach((l,i)=>{if(hit.has(l.from)||hit.has(l.to))keepE.add(i)});
+  const keepN=new Set(hit);keepE.forEach(i=>{keepN.add(L[i].from);keepN.add(L[i].to)});
+  show(keepN,keepE);st.textContent=`${hit.size} papers mention “${q}”; ${keepN.size-hit.size} more are shown because they link to them.`}
+function select(id){const p=P[id];if(!p)return;const c=p.card||{};
+  const back=L.filter(l=>l.to===id),fwd=L.filter(l=>l.from===id);
+  const keepN=new Set([id,...back.map(l=>l.from),...fwd.map(l=>l.to)]);const keepE=new Set();L.forEach((l,i)=>{if(l.from===id||l.to===id)keepE.add(i)});show(keepN,keepE);
+  const row=(k,v)=>v&&v.length?`<h3>${k}</h3><p>${esc(Array.isArray(v)?v.join(' · '):v)}</p>`:'';
+  const li=(o,l)=>`<p><a class="source" href="#${o}" data-go="${o}">${esc(P[o].label)}</a> <span style="color:var(--muted)">(${esc(l.type)})</span><br>${esc(l.why)}</p>`;
+  document.getElementById('side').innerHTML=`<div class="eyebrow">${esc((p.kind||'').toUpperCase())}</div><h2>${esc(p.label)}</h2><p style="color:var(--muted)">${esc(p.title||'')}</p>${p.plain?`<p>${esc(p.plain)}</p>`:`<p>${esc(p.summary)}</p>`}${row('QUESTION ANSWERED',c.question)}${row('WHAT WAS CHANGED',c.changed)}${row('WHAT WAS MEASURED',c.measured)}${row('WHO OR WHAT WAS TESTED',c.who)}${row('MAIN FINDING',c.finding)}${back.length?'<h3>RESPONDS TO</h3>'+back.map(l=>li(l.from,l)).join(''):''}${fwd.length?'<h3>LATER WORK RESPONDING TO IT</h3>'+fwd.map(l=>li(l.to,l)).join(''):''}${p.placement?`<p class="note" style="margin-top:12px">${esc(p.placement)}.</p>`:''}<p style="margin-top:14px"><a class="source" href="index.html#paper/${id}">Open full record in the atlas →</a></p>`;
+  document.getElementById('side').scrollTop=0}
+nodes.forEach(n=>{const go=()=>{history.replaceState(null,'','#'+n.dataset.id);select(n.dataset.id)};n.addEventListener('click',go);n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})});
+document.getElementById('side').addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a){e.preventDefault();history.replaceState(null,'','#'+a.dataset.go);select(a.dataset.go)}});
+const q=document.getElementById('q');q.addEventListener('input',()=>highlight(q.value));
+document.getElementById('reset').onclick=()=>{q.value='';stop();show();document.getElementById('status').textContent='';history.replaceState(null,'',location.pathname)};
+let timer=null;const playBtn=document.getElementById('play');
+function stop(){clearInterval(timer);timer=null;playBtn.textContent='▶ Play timeline';playBtn.classList.remove('on');nodes.forEach(n=>n.style.visibility='');edges.forEach(e=>e.style.visibility='')}
+playBtn.onclick=()=>{if(timer){stop();return}let k=0;playBtn.textContent='■ Stop';playBtn.classList.add('on');
+  const step=()=>{const y=years[k];nodes.forEach(n=>n.style.visibility=yearOf(P[n.dataset.id])<=y?'':'hidden');edges.forEach(e=>{const l=L[+e.dataset.i];e.style.visibility=yearOf(P[l.to])<=y?'':'hidden'});document.getElementById('status').textContent='Up to '+y;if(++k>=years.length){clearInterval(timer);timer=null;playBtn.textContent='▶ Play timeline';playBtn.classList.remove('on')}};
+  step();timer=setInterval(step,550)};
+if(location.hash.length>1)select(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>
