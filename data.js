@@ -3,14 +3,34 @@ window.ATLAS = {
     "gray2021": {
       "id": "gray2021",
       "label": "Gray et al. · 2021",
-      "summary": "Clinical processing may distort binaural information.",
-      "status": "To verify"
+      "summary": "Manikin measurements found degraded envelope ITDs from asymmetric channel selection and reduced ILDs at high levels from amplitude saturation.",
+      "status": "Primary abstract checked",
+      "title": "Transmission of Binaural Cues by Bilateral Cochlear Implants: Examining the Impacts of Bilaterally Independent Spectral Peak-Picking, Pulse Timing, and Compression",
+      "doi": "10.1177/23312165211030411",
+      "source": "https://pubmed.ncbi.nlm.nih.gov/34293981/",
+      "verified": true,
+      "review": {
+        "Research question": "How faithfully are acoustic binaural cues transmitted by independent clinical processors?",
+        "Participants and design": "Acoustic manikin and bilateral CI processor output recordings; not a perceptual experiment.",
+        "Main findings": "Asymmetric spectral peak selection degraded envelope ITDs away from the midline; saturation reduced ILDs at high levels.",
+        "Unresolved research questions": "Does eliminating hardware timing discrepancies improve real-world perception, and how much additional coordination of sound coding is needed?"
+      }
     },
     "dennison": {
       "id": "dennison",
-      "label": "Dennison et al. · 2022–24",
-      "summary": "Synchronized and controlled cue delivery; perceptual limitations may remain. Multiple publications to resolve.",
-      "status": "To verify"
+      "label": "Dennison et al. · 2022",
+      "summary": "Hardware synchronization alone did not significantly improve group localization or spatial release from masking.",
+      "status": "Primary publication checked",
+      "title": "The impact of synchronized cochlear implant sampling and stimulation on free-field spatial hearing outcomes: comparing the ciPDA research processor to clinical processors",
+      "doi": "10.1097/AUD.0000000000001179",
+      "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9174346/",
+      "verified": true,
+      "review": {
+        "Research question": "Does bilateral hardware synchronization alone improve functional spatial hearing?",
+        "Participants and design": "Ten bilateral CI listeners compared synchronized and clinical processors without deliberate spatial cue enhancement.",
+        "Main findings": "No significant localization improvement (p = 0.62) or group spatial-release-from-masking improvement (p = 0.21).",
+        "Unresolved research questions": "Can deliberate binaural sound coding improve access and outcomes beyond shared hardware?"
+      }
     },
     "bernstein2002": {
       "id": "bernstein2002",
@@ -32,7 +52,7 @@ window.ATLAS = {
       "id": "laback2011",
       "label": "Laback et al. · 2011",
       "summary": "Envelope off-time, slope and peak level can shape sensitivity to envelope ITDs.",
-      "status": "Bibliography / abstract checked",
+      "status": "Abstract checked · detailed reading notes available",
       "title": "Effects of envelope shape on interaural envelope delay sensitivity in acoustic and electric hearing",
       "doi": "10.1121/1.3613704",
       "source": "https://pubmed.ncbi.nlm.nih.gov/21895091/",
@@ -45,8 +65,13 @@ window.ATLAS = {
         "Main findings": "Longer off-times improved sensitivity in both groups (up to 12 ms in typical hearing and 20 ms in CI listeners in the tested conditions). A steeper slope improved sensitivity in typical hearing, with no systematic slope effect in the CI group. Higher peak level also benefited typical-hearing performance.",
         "Authors’ interpretation": "CI processing that increases envelope off-time and peak level could improve envelope ITD sensitivity.",
         "Alternative explanations and limitations": "Peripheral temporal coding, level or loudness effects and central processing may contribute. Behavioral thresholds alone cannot localize the mechanism. This pilot entry is based on the publication abstract; full statistical and methodological extraction remains pending.",
-        "Relevance": "Motivates comparing stimulus representations and pairing behavioral measurements with complementary measures. It does not establish a unique TFS mechanism or neural recovery."
-      }
+        "Relevance": "Motivates comparing stimulus representations and pairing behavioral measurements with complementary measures. It does not establish a unique TFS mechanism or neural recovery.",
+        "Relationship to previous studies": "Bernstein & Trahiotis (2002) showed better high-frequency ITD sensitivity with transposed envelopes. Laback separated off-time, slope and peak level to investigate why.",
+        "Stimulus generation and paradigm": "Reading notes describe trapezoidal envelopes on a logarithmic scale, 27.3-Hz modulation, 8,727-Hz acoustic carrier and 1,515-pps electrical carrier. Carrier timing remained aligned; the envelope delay was varied. Acoustic comparisons controlled RMS or peak level; the CI stimuli were loudness balanced and centered.",
+        "Statistical findings": "From the supplied review notes: CI off-time main effect p < 0.0001; slope main effect p = 0.21; off-time × slope p = 0.039. The acoustic interaction was not significant in the two level conditions. These values are reading-note transcriptions pending independent full-text checking.",
+        "Unresolved research questions": "Why do slope effects differ descriptively across groups? Possible explanations include effective excitation, saturation, carrier rate, transient coding and interaural asymmetry. None is directly established by the behavioral results."
+      },
+      "reviewDocument": "reviews/laback-2011.html"
     },
     "anderson2019": {
       "id": "anderson2019",
@@ -149,6 +174,21 @@ window.ATLAS = {
       "status": "To verify",
       "title": "A Computational Model of a Single Auditory Nerve Fiber for Electric-Acoustic Stimulation",
       "code": "https://github.com/APGDHZ/Single-fiber-EAS-model"
+    },
+    "dennison2024": {
+      "id": "dennison2024",
+      "label": "Dennison et al. · 2024",
+      "title": "A Mixed-Rate Strategy on a Bilaterally-Synchronized Cochlear Implant Processor Offering the Opportunity to Provide Both Speech Understanding and Interaural Time Difference Cues",
+      "doi": "10.3390/jcm13071917",
+      "source": "https://pubmed.ncbi.nlm.nih.gov/38610682/",
+      "verified": true,
+      "status": "Primary abstract checked",
+      "summary": "Mixed-rate coding on synchronized hardware used low-rate channels for ITDs and high-rate channels for speech; nine listeners showed similar task performance to the control strategy.",
+      "review": {
+        "Research question": "Can low-rate ITD coding coexist with high-rate speech coding?",
+        "Main findings": "Performance was similar for the tested control and mixed-rate strategies.",
+        "Unresolved research questions": "How should timing information be represented so that it can be used effectively?"
+      }
     }
   },
   "branches": [
@@ -162,12 +202,44 @@ window.ATLAS = {
           "label": "Clinical processing → controlled delivery",
           "papers": [
             "gray2021",
-            "dennison"
+            "dennison",
+            "dennison2024"
           ]
         }
       ],
       "conclusion": "Accurate delivery is necessary, but may not be sufficient.",
-      "target": "representation"
+      "target": "representation",
+      "story": [
+        {
+          "label": "From physical transmission to functional perception",
+          "stages": [
+            {
+              "question": "Do independent clinical processors preserve the binaural cues present at the microphones?",
+              "papers": [
+                "gray2021"
+              ],
+              "learned": "Output measurements demonstrate that independent processing can degrade cues. This establishes a delivery problem, not the cause of every perceptual limitation.",
+              "next": "Would removing interaural hardware timing discrepancies improve functional spatial hearing?"
+            },
+            {
+              "question": "Is shared timing hardware enough?",
+              "papers": [
+                "dennison"
+              ],
+              "learned": "The within-listener comparison did not demonstrate a significant group improvement with synchronization alone. The study did not deliberately restore spatial cues in the coding strategy.",
+              "next": "What if we explicitly encode timing information rather than merely synchronize hardware?"
+            },
+            {
+              "question": "Can a synchronized processor explicitly deliver ITDs while preserving speech coding?",
+              "papers": [
+                "dennison2024"
+              ],
+              "learned": "Mixed-rate coding is technically feasible, but the tested strategy did not outperform its control on the reported tasks.",
+              "next": "Even when timing information is made available, what makes its representation useful to a listener?"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "representation",
@@ -186,7 +258,46 @@ window.ATLAS = {
         }
       ],
       "conclusion": "Temporal representation influences the usability of binaural information.",
-      "target": "study1"
+      "target": "study1",
+      "story": [
+        {
+          "label": "From envelope timing to usable information",
+          "stages": [
+            {
+              "question": "Can changing a high-frequency envelope improve ITD sensitivity?",
+              "papers": [
+                "bernstein2002"
+              ],
+              "learned": "Transposed stimuli show that the way timing is conveyed matters, not simply whether a physical delay exists.",
+              "next": "Which envelope properties and timing landmarks explain the benefit?"
+            },
+            {
+              "question": "How does stimulation rate influence reliance on onset and ongoing timing?",
+              "papers": [
+                "laback2007"
+              ],
+              "learned": "The reading framework points to pulse rate as a constraint on access to ongoing timing; full paper verification remains pending.",
+              "next": "Can the contributing envelope properties be manipulated separately?"
+            },
+            {
+              "question": "Which properties account for the transposed-envelope benefit, and do they generalize to electrical hearing?",
+              "papers": [
+                "laback2011"
+              ],
+              "learned": "Off-time benefited both groups; slope benefits were systematic in acoustic hearing but not in the tested CI group. Peak-level effects and loudness complicate comparisons.",
+              "next": "Which representation differences are responsible for acoustic–electric differences, and what neural mechanisms mediate them?"
+            },
+            {
+              "question": "How do different acoustic and electrical representations affect lateralization?",
+              "papers": [
+                "anderson2019"
+              ],
+              "learned": "This is a provisional reading connection, not a verified conclusion.",
+              "next": "How does usable information influence both discrimination and the development of a decision?"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "listener",
@@ -220,7 +331,58 @@ window.ATLAS = {
         }
       ],
       "conclusion": "Poor neural encoding, reduced cue utilization, or their interaction?",
-      "target": "study3"
+      "target": "study3",
+      "story": [
+        {
+          "label": "A · Development and auditory history",
+          "stages": [
+            {
+              "question": "Does auditory experience influence development of binaural circuits?",
+              "papers": [
+                "kapfer2002",
+                "litovsky2012",
+                "hancock2013"
+              ],
+              "learned": "The provisional evidence pathway combines developmental, human behavioral and animal neural observations; these levels of evidence are not interchangeable.",
+              "next": "Does hearing history explain the full range of human CI outcomes?"
+            },
+            {
+              "question": "Are timing deficits consistent across listeners and onset histories?",
+              "papers": [
+                "ehlers2017",
+                "thakkar2020",
+                "cleary2022"
+              ],
+              "learned": "The proposed synthesis is that cue-specific deficits and individual variability motivate more than a single deprivation account.",
+              "next": "Could timing capacity remain available despite weak behavioral sensitivity?"
+            }
+          ]
+        },
+        {
+          "label": "B · Retained capacity and plasticity",
+          "stages": [
+            {
+              "question": "Can sensitivity remain after early deprivation?",
+              "papers": [
+                "rosskothen2021",
+                "sunwoo2021",
+                "buck2023"
+              ],
+              "learned": "Animal findings motivate retained-capacity and stimulation-dependent hypotheses; they do not establish human recovery.",
+              "next": "Does the quality of subsequent experience alter neural processing or cue use?"
+            },
+            {
+              "question": "Might experience with reliable or unreliable timing alter how listeners use it?",
+              "papers": [
+                "vollmer",
+                "carlyon2025"
+              ],
+              "learned": "Experience-dependent processing and cue weighting are plausible mechanisms. The organizing review includes competing viewpoints, not a settled explanation.",
+              "next": "Is information poorly encoded, poorly utilized, or both? Cross-sectional EEG and behavior can assess associations, while training or longitudinal studies are needed for change over time."
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "measurement",
@@ -238,7 +400,31 @@ window.ATLAS = {
         }
       ],
       "conclusion": "JNDs, gaze and EEG provide complementary measures, not additional biological causes.",
-      "target": "study1"
+      "target": "study1",
+      "story": [
+        {
+          "label": "From thresholds to perceptual dynamics",
+          "stages": [
+            {
+              "question": "Do discrimination thresholds reveal every meaningful group difference?",
+              "papers": [
+                "ehlers2016"
+              ],
+              "learned": "Similar thresholds under particular conditions need not establish identical underlying processing. The specific paper summary remains provisional.",
+              "next": "Can a continuous measure reveal differences during the decision?"
+            },
+            {
+              "question": "Can gaze track evolving cue-dependent decisions?",
+              "papers": [
+                "winn2019",
+                "peng2020"
+              ],
+              "learned": "The proposed reading pathway treats gaze as complementary to thresholds, rather than a direct measurement of neural encoding.",
+              "next": "Can neural responses complement these behavioral observations? EEG may reveal sensitivity to a manipulation but does not establish causal perceptual utilization."
+            }
+          ]
+        }
+      ]
     }
   ],
   "studies": [
@@ -511,6 +697,11 @@ window.ATLAS = {
       "source": "study2",
       "target": "study3",
       "type": "motivates"
+    },
+    {
+      "source": "dennison2024",
+      "target": "delivery",
+      "type": "informs"
     }
   ],
   "reviewFields": [
